@@ -16,6 +16,7 @@ import (
 
 	"github.com/nsgo-dev/nsgo"
 	"github.com/nsgo-dev/nsgo/core"
+	"github.com/nsgo-dev/nsgo/desktop"
 )
 
 const usage = "[--scenario app|list] [--rows N]"
@@ -90,6 +91,9 @@ func main() {
 	}
 	root := func(cx *core.Scope) core.Node {
 		cx.SetTheme(benchTheme())
+		// The spec draws the whole window, its top bar included, so no system window control sits
+		// over the top right corner where the orders' sorting title of the list scenario is.
+		desktop.SetWindowControls(cx, desktop.WindowControls{Hidden: true})
 		return app(cx)
 	}
 	// The window has no frame, so the content starts at the top of the window as the spec's
