@@ -335,6 +335,18 @@ pub const ALL: &[Framework] = &[
         popup_menus: false,
     },
     Framework {
+        name: "nsgo",
+        app: "nsgo",
+        package: "nsgo",
+        build: "",
+        marks: false,
+        default: false,
+        full: false,
+        flags: NO_FLAGS,
+        // GTK 4 draws the menu's popup in an xdg_popup surface of its own.
+        popup_menus: true,
+    },
+    Framework {
         name: "flutter",
         app: "flutter",
         package: "flutter",
