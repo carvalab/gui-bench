@@ -2,7 +2,10 @@ module github.com/gui-bench/apps/nsgo-tsx
 
 go 1.27.5
 
-require github.com/nsgo-dev/nsgo v0.6.1-nightly.20261213.0.20261214151653-cdf336639fae
+require (
+	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261213.0.20261214151653-cdf336639fae
+	github.com/nsgo-dev/nsgo-tsx v0.0.0-20261214080108-c538a54e1103
+)
 
 require (
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
@@ -24,7 +27,6 @@ require (
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/makiuchi-d/gozxing v0.1.1 // indirect
 	github.com/modelcontextprotocol/go-sdk v1.9.1 // indirect
-	github.com/nsgo-dev/nsgo-tsx v0.0.0-20261214080108-c538a54e1103 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/sergi/go-diff v1.4.5 // indirect
@@ -48,3 +50,5 @@ require (
 tool github.com/nsgo-dev/nsgo/cmd/nsgo
 
 tool github.com/nsgo-dev/nsgo-tsx/cmd/nsgo-tsx
+
+replace github.com/nsgo-dev/nsgo-tsx => /home/pacman/.pi-pocket/worktrees/nsgo-tsx-build-on-nsgo-main-fba316
