@@ -254,6 +254,7 @@ var sentences = [12]string{
 
 // Message is one message of the feed.
 type Message struct {
+	ID               int
 	Author, Initials string
 	Avatar           uint32
 	Time, Body       string
@@ -268,6 +269,7 @@ func message(i int) Message {
 		parts = append(parts, sentences[(i*5+k*7)%len(sentences)])
 	}
 	return Message{
+		ID:       i,
 		Author:   first + " " + last,
 		Initials: first[:1] + last[:1],
 		Avatar:   avatarColors[(i*3)%len(avatarColors)],

@@ -442,24 +442,25 @@ func (d *dashboard) ordersCard(cx *core.Scope) core.Node {
 // ---- Messages -------------------------------------------------------------------------------
 
 func (d *dashboard) feed(cx *core.Scope) core.Node {
-	cards := make([]core.Node, 0, len(d.messages))
-	for i := range d.messages {
-		m := d.messages[i]
-		cards = append(cards, card(core.View{Style: core.Style{Padding: edges(16, 20, 16, 20),
-			AlignItems: core.AlignStart, Direction: core.Row, FlexShrink: core.NoShrink}, Children: []core.Node{
-			circle(36, rgb(m.Avatar), m.Initials, 13),
-			core.View{Style: core.Style{FlexGrow: 1, FlexBasis: pt(0), MinWidth: pt(0),
-				Margin: edges(0, 0, 0, 12)}, Children: []core.Node{
-				core.View{Style: core.Style{Height: pt(20), Gap: 8, Direction: core.Row}, Children: []core.Node{
-					core.Text{Content: m.Author, Style: core.Style{FontSize: 14, Color: textColor,
-						FontWeight: core.FontWeightSemibold, LineHeight: 20}},
-					core.Text{Content: m.Time, Style: core.Style{FontSize: 13, Color: muted, LineHeight: 20}},
-				}},
-				core.Text{Content: m.Body, Style: core.Style{FontSize: 14, Color: textColor, LineHeight: 20}},
-			}},
-		}}))
-	}
 	return core.Scroll{Style: core.Style{FlexGrow: 1}, Children: []core.Node{
-		core.View{Style: core.Style{Padding: pad(24), Gap: 12}, Children: cards},
+		core.View{Style: core.Style{Padding: pad(24), Gap: 12}, Children: []core.Node{
+			core.Each(func() []Message { return d.messages }, func(m Message) int { return m.ID },
+				func(cx *core.Scope, item func() Message, _ func() int) core.Node {
+					m := item()
+					return card(core.View{Style: core.Style{Padding: edges(16, 20, 16, 20),
+						AlignItems: core.AlignStart, Direction: core.Row, FlexShrink: core.NoShrink}, Children: []core.Node{
+						circle(36, rgb(m.Avatar), m.Initials, 13),
+						core.View{Style: core.Style{FlexGrow: 1, FlexBasis: pt(0), MinWidth: pt(0),
+							Margin: edges(0, 0, 0, 12)}, Children: []core.Node{
+							core.View{Style: core.Style{Height: pt(20), Gap: 8, Direction: core.Row}, Children: []core.Node{
+								core.Text{Content: m.Author, Style: core.Style{FontSize: 14, Color: textColor,
+									FontWeight: core.FontWeightSemibold, LineHeight: 20}},
+								core.Text{Content: m.Time, Style: core.Style{FontSize: 13, Color: muted, LineHeight: 20}},
+							}},
+							core.Text{Content: m.Body, Style: core.Style{FontSize: 14, Color: textColor, LineHeight: 20}},
+						}},
+					}})
+				}),
+		}},
 	}}
 }
