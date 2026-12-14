@@ -1,0 +1,23 @@
+// Written by nsgo, which keeps it current: the TypeScript settings of an
+// NSGo app. The app's tsconfig.json extends it; set your own there.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "preserve",
+    "jsxImportSource": "nsgo",
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "types": [],
+    "paths": {
+      "nsgo": ["./types/nsgo/index.d.ts"],
+      "nsgo/*": ["./types/nsgo/*.d.ts"],
+      "*": ["./types/*.d.ts"]
+    }
+  },
+  "files": ["./types/nsgo/globals.d.ts", "./types/nsgo/assets.d.ts", "./types/nsgo/tokens.d.ts"]
+}

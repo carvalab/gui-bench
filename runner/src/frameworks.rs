@@ -347,6 +347,18 @@ pub const ALL: &[Framework] = &[
         popup_menus: true,
     },
     Framework {
+        name: "nsgo-tsx",
+        app: "nsgo-tsx",
+        package: "nsgo-tsx",
+        build: "",
+        marks: false,
+        default: false,
+        full: false,
+        flags: NO_FLAGS,
+        // NSGo's menus and popups show in an xdg_popup surface of their own on Linux.
+        popup_menus: true,
+    },
+    Framework {
         name: "flutter",
         app: "flutter",
         package: "flutter",
