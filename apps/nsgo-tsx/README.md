@@ -6,9 +6,7 @@ The dashboard of `apps/shared/dashboard.rs` in TSX, built by NSGo TSX into an NS
   `list` scenario in NSGo's `List`, and `src/data.ts` the spec's data.
 - `main.go` embeds the TSX, reads `--scenario` and `--rows` (a TSX app has no arguments), and
   hands them to the TSX as `guibench/native` (`native.go`).
-- `build.sh` runs `go tool nsgo build -target linux_x64`, which compiles the TSX ahead, and puts
-  the binary at `target/release/nsgo-tsx-bench`.
+- `build.sh` runs `go tool nsgo build` for the host, which compiles the TSX ahead, and puts
+  the binary at `target/release/nsgo-tsx-bench`. On macOS the build is a `gui-bench.app` bundle.
 
-The app builds against NSGo v0.6.0 from the module proxy and the NSGo TSX checkout at
-`Work/nsgo-tsx` (commit 2c39ea8), which go.mod's `replace` names: NSGo TSX has no tagged
-release yet.
+The app pins NSGo at `a29f5f516` and NSGo TSX at `ac4b30267`, both on their main branch.

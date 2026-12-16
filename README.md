@@ -81,6 +81,8 @@ These run only by name (`--frameworks`) and build with `just build-extra`:
 | rune | Rune at `6dbd757` (`dev` branch, pre-release), `rune-kit` | wgpu |
 | slint | Slint 1.19.1, UI in `.slint`, winit backend | FemtoVG, OpenGL |
 | mygo | MyGo v1.0.0-beta.7 (latest 1.0 release; no 1.0.0 stable yet), native `ui` package (Go, no cgo) | OpenGL in a GTK 3 `GtkGLArea` |
+| nsgo | NSGo at `a29f5f5` (main), Go, native views | GTK 4 on Linux, AppKit on macOS |
+| nsgo-tsx | NSGo TSX at `ac4b302` (main) on NSGo `a29f5f5` (`apps/nsgo-tsx`), Go, native views | GTK 4 on Linux, AppKit on macOS |
 | flutter | Flutter 3.50.1, Material (`material_ui` 1.12.0), GTK embedder | Impeller, OpenGL ES |
 | qt | Qt 6 Quick (QML, Basic style) from the host, 6.5 or later; built against 6.11.2 | Qt RHI, OpenGL, `wayland` QPA |
 
