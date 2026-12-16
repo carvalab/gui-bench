@@ -361,7 +361,7 @@ func (d *dashboard) segments() core.Node {
 			Role:    core.RoleRadio,
 			StyleFunc: func() core.Style {
 				s := core.Style{Width: pt(64), Height: pt(28), CornerRadius: 6,
-					JustifyContent: core.JustifyCenter}
+					Direction: core.Row, AlignItems: core.AlignCenter, JustifyContent: core.JustifyCenter}
 				if d.segment.Get() == i {
 					s.Background = white
 					s.Shadows = shadowSmallStyle.Shadows
