@@ -33,7 +33,8 @@ out=target/release
 mkdir -p "$out"
 if [ "$goos" = darwin ] && [ "$(uname -s)" = Darwin ]; then
 	go tool nsgo build -target "$target"
-	app=$(cd "$(dirname target/gui-bench-*-"$target"/gui-bench.app)" && pwd)/gui-bench.app
+	for app in target/gui-bench-*-"$target"/gui-bench.app; do break; done
+	app=$(cd "$(dirname "$app")" && pwd)/gui-bench.app
 	printf '#!/bin/sh\nexec "%s" "$@"\n' "$app/Contents/MacOS/gui-bench" > "$out/nsgo-tsx-bench"
 	chmod +x "$out/nsgo-tsx-bench"
 	echo "built $out/nsgo-tsx-bench -> $app"
