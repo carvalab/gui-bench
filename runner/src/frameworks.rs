@@ -45,6 +45,12 @@ const NSH: &[(&str, &str)] = &[(
     "scroll views make only the rows near the viewport (content culling, on by default and not \
      switchable on Linux at v0.8.1): the app scenario does not hold every order as a made view",
 )];
+const NSGO: &[(&str, &str)] = &[(
+    "culling",
+    "scroll views make native views only near the viewport (content culling, on by default in \
+     NSGo main): every order is a Go node, but the app scenario does not hold every order as a \
+     made native view",
+)];
 const EGUI: &[(&str, &str)] = &[(
     "switch",
     "no switch widget: the app paints the toggle of the egui demo",
@@ -342,7 +348,7 @@ pub const ALL: &[Framework] = &[
         marks: false,
         default: false,
         full: false,
-        flags: NO_FLAGS,
+        flags: NSGO,
         // GTK 4 draws the menu's popup in an xdg_popup surface of its own.
         popup_menus: true,
     },
@@ -354,7 +360,7 @@ pub const ALL: &[Framework] = &[
         marks: false,
         default: false,
         full: false,
-        flags: NO_FLAGS,
+        flags: NSGO,
         // NSGo's menus and popups show in an xdg_popup surface of their own on Linux.
         popup_menus: true,
     },

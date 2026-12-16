@@ -161,7 +161,8 @@ full-tree comparison. What each supports:
 
 The other apps were checked against the same rule: each builds every order row and message
 card in the `app` scenario, and the only app-side reuse is the two `tuned` editions listed
-below. NSH is the only framework here whose engine skips building off-screen rows.
+below. NSH and NSGo (`nsgo`, `nsgo-tsx`, which follow NSH's design and run only by name) are the
+frameworks here whose engines skip making off-screen rows; both carry the `culling` flag.
 
 The comparison page also shows the `list` scenario (10,000 and 1,000,000 rows) for every
 framework. Cells over the response budget keep their measured steps; for example NSH TSX sorts
