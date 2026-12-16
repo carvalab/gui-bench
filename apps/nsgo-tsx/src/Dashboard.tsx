@@ -1,6 +1,6 @@
 // The `app` scenario. Components follow the Solid app of the Tauri port: one per part, signals
 // per value, `Each` for the rows (no virtualization: the spec wants every order as an element).
-import { batch, cleanup, computed, effect, Scroll, signal, Text, View } from "nsgo";
+import { batch, cleanup, computed, effect, Scroll, signal, Text, View, type TextStyle } from "nsgo";
 import { Button, Checkbox, Input, Menu, MenuItem, Switch } from "nsgo/ui";
 
 import {
@@ -204,12 +204,12 @@ function Topbar(props: { title: string }) {
         style={{
           width: 280,
           height: 36,
-          paddingHorizontal: 12,
           borderWidth: 1,
           borderColor: C.inputBorder,
           borderRadius: 8,
           backgroundColor: C.inputBg,
-        }}
+          fontSize: 14,
+        } as TextStyle}
         focusStyle={{ borderColor: C.primary }}
       />
       <View style={{ marginLeft: 20, marginTop: 7 }}>
@@ -387,9 +387,11 @@ function Filters() {
       </View>
       <View style={{ marginTop: 40, flexDirection: "row", justifyContent: "flex-end", gap: 12 }}>
         <Button text={texts.resetLabel} variant="outline" onPress={reset}
-          style={{ width: 100, height: 36, borderRadius: 8 }} />
+          style={{ width: 100, height: 36, borderRadius: 8 }}
+          textStyle={{ fontSize: 14, fontWeight: "600" } as TextStyle} />
         <Button text={texts.applyLabel} variant="primary" onPress={() => {}}
-          style={{ width: 100, height: 36, borderRadius: 8 }} />
+          style={{ width: 100, height: 36, borderRadius: 8, boxShadow: SHADOW_SMALL }}
+          textStyle={{ fontSize: 14, fontWeight: "600" } as TextStyle} />
       </View>
     </View>
   );

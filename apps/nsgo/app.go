@@ -241,8 +241,8 @@ func (d *dashboard) exportMenu() core.Node {
 	}
 	return ui.Menu{
 		Trigger: ui.Button{Text: exportLabel, Style: core.Style{Width: pt(96), Height: pt(36),
-			CornerRadius: 8, Margin: edges(0, 0, 0, 36)}, TextStyle: core.Style{FontSize: 14,
-			FontWeight: core.FontWeightSemibold}},
+			CornerRadius: 8, Margin: edges(0, 0, 0, 36), Shadows: shadowSmallStyle.Shadows},
+			TextStyle: core.Style{FontSize: 14, FontWeight: core.FontWeightSemibold}},
 		Open:         d.menu.Get,
 		OnOpenChange: func(open bool, _ base.Reason) { d.menu.Set(open) },
 		Placement:    core.PlaceBottom,
@@ -387,7 +387,7 @@ func (d *dashboard) filtersCard() core.Node {
 	for k, status := range statusAll {
 		k, status := k, status
 		checks = append(checks, core.View{Style: core.Style{Height: pt(32)}, Children: []core.Node{
-			ui.Checkbox{Checked: d.shown[k].Get, OnChange: d.shown[k].Set, Text: status.Label()},
+			ui.Checkbox{Checked: d.shown[k].Get, OnChange: d.shown[k].Set, Text: status.Label(), Style: core.Style{Gap: 10}},
 		}})
 	}
 	return card(core.View{Style: core.Style{Width: pt(336), Padding: pad(20), FlexShrink: core.NoShrink},
@@ -413,7 +413,7 @@ func (d *dashboard) filtersCard() core.Node {
 				}, Style: core.Style{Width: pt(100), Height: pt(36), CornerRadius: 8},
 					TextStyle: core.Style{FontSize: 14, FontWeight: core.FontWeightSemibold}},
 				ui.Button{Text: applyLabel, Variant: ui.ButtonPrimary,
-					Style:     core.Style{Width: pt(100), Height: pt(36), CornerRadius: 8},
+					Style:     core.Style{Width: pt(100), Height: pt(36), CornerRadius: 8, Shadows: shadowSmallStyle.Shadows},
 					TextStyle: core.Style{FontSize: 14, FontWeight: core.FontWeightSemibold}},
 			}},
 		}})
