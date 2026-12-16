@@ -27,7 +27,6 @@ var (
 	inputBorder   = rgb(0xd1d5db)
 	primary       = rgb(0x4f46e5)
 	white         = rgb(0xffffff)
-	secondaryLine = rgb(0xd1d5db)
 	userColor     = rgb(0xf59e0b)
 	spark         = rgb(0xc7d2fe)
 	upBG          = rgb(0xdcfce7)
@@ -42,7 +41,6 @@ var (
 	rowRule       = rgb(0xf3f4f6)
 	rowHover      = rgb(0xeef2ff)
 	track         = rgb(0xe5e7eb)
-	menuHover     = rgb(0xf3f4f6)
 	// The shadow color 0x111827 at the alphas of SHADOW_CARD and SHADOW_SMALL.
 	shadowCard  = core.RGBA(0x111827, 0.10)
 	shadowSmall = core.RGBA(0x111827, 0.25)
@@ -102,13 +100,6 @@ func pts(v float32) core.Points { return core.Points(v) }
 // label is a line of text in a size and color, cut to one line.
 func label(content string, size core.Points, c core.Color) core.Text {
 	return core.Text{Content: content, Style: core.Style{FontSize: size, Color: c, WhiteSpace: core.WhiteSpaceNoWrap, NumberOfLines: 1}}
-}
-
-// labelFunc is a line of text in a size and a color that follows signals.
-func labelFunc(content func() string, size core.Points, c func() core.Color) core.Text {
-	return core.Text{ContentFunc: content, StyleFunc: func() core.Style {
-		return core.Style{FontSize: size, Color: c(), WhiteSpace: core.WhiteSpaceNoWrap, NumberOfLines: 1}
-	}}
 }
 
 // circle is a round avatar of size d with white initials.

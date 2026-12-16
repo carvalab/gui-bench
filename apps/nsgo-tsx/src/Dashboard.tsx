@@ -55,12 +55,10 @@ const C = {
   grid: "#eef0f3",
   bar: "#6366f1",
   barPrevious: "#c7d2fe",
-  switchOff: "#d1d5db",
   headerBg: "#f9fafb",
   rowRule: "#f3f4f6",
   rowHover: "#eef2ff",
   track: "#e5e7eb",
-  menuHover: "#f3f4f6",
 };
 const SHADOW_CARD = "0 4px 12px rgba(17, 24, 39, 0.10)";
 const SHADOW_SMALL = "0 1px 3px rgba(17, 24, 39, 0.25)";
@@ -399,7 +397,7 @@ function Filters() {
 
 // ---- Orders -----------------------------------------------------------------------------------
 
-export function OrdersHead(props: { radius: number; endPadding?: number }) {
+export function OrdersHead(props: { radius: number }) {
   return (
     <View
       style={{
@@ -407,7 +405,7 @@ export function OrdersHead(props: { radius: number; endPadding?: number }) {
         flexDirection: "row",
         alignItems: "center",
         paddingLeft: 24,
-        paddingRight: props.endPadding ?? 24,
+        paddingRight: 24,
         backgroundColor: C.headerBg,
         borderBottomWidth: 1,
         borderBottomColor: C.rule,
@@ -445,7 +443,7 @@ function Orders(props: { orders: Order[] }) {
 }
 
 /** One order row: number, customer with avatar, status pill, progress bar, amount. */
-export function OrderRow(props: { order: Order; endPadding?: number }) {
+export function OrderRow(props: { order: Order }) {
   const status = () => STATUSES[props.order.status];
   return (
     <View
@@ -454,7 +452,7 @@ export function OrderRow(props: { order: Order; endPadding?: number }) {
         flexDirection: "row",
         alignItems: "center",
         paddingLeft: 24,
-        paddingRight: props.endPadding ?? 24,
+        paddingRight: 24,
         borderBottomWidth: 1,
         borderBottomColor: C.rowRule,
         backgroundColor: C.card,

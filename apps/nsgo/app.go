@@ -25,16 +25,17 @@ type dashboard struct {
 	orders   []Order
 	messages []Message
 
-	active   *core.Signal[int]
-	query    *core.Signal[string]
-	shown    [4]*core.Signal[bool]
-	sorted   *core.Signal[bool]
-	compare  *core.Signal[bool]
-	segment  *core.Signal[int]
-	menu     *core.Signal[bool]
-	live     *core.Signal[bool]
-	tick     *core.Signal[uint64]
-	stopTick func() bool
+	active    *core.Signal[int]
+	query     *core.Signal[string]
+	shown     [4]*core.Signal[bool]
+	sorted    *core.Signal[bool]
+	compare   *core.Signal[bool]
+	segment   *core.Signal[int]
+	menu      *core.Signal[bool]
+	live      *core.Signal[bool]
+	liveSince time.Time
+	tick      *core.Signal[uint64]
+	stopTick  func() bool
 
 	// shownOrders are the orders that pass the filters, in the order the table shows them.
 	shownOrders *core.Memo[[]Order]
@@ -57,7 +58,7 @@ func newDashboard(cx *core.Scope, count int) *dashboard {
 	for k := range d.shown {
 		d.shown[k] = core.NewSignal(cx, true)
 	}
-	d.shownOrders = core.NewMemoFunc(cx, func() []Order { return d.arranged(d.filters()) }, sameOrders)
+	d.shownOrders = core.NewMemoFunc(cx, func() []Order { return d.arranged(d.filters()) }, nil)
 	return d
 }
 
@@ -81,22 +82,9 @@ func (d *dashboard) arranged(f filterState) []Order {
 	return arranged(passing, f.sorted)
 }
 
-// sameOrders reports whether two lists show the same orders, so a memo keeps its value.
-func sameOrders(a, b []Order) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
-
-// setLive turns live updates on or off: on, the tick is 1 and one more at every 100 ms after.
-// The tick's timer belongs to the app's own scope, not to the scope of the press handler that
-// asks for it, so it outlives the handler.
+// setLive turns live updates on or off: on, the tick is 1 and follows the elapsed time in
+// 100 ms steps. The tick's timer belongs to the app's own scope, not to the scope of the press
+// handler that asks for it, so it outlives the handler.
 func (d *dashboard) setLive(on bool) {
 	d.live.Set(on)
 	if d.stopTick != nil {
@@ -107,29 +95,33 @@ func (d *dashboard) setLive(on bool) {
 		d.tick.Set(0)
 		return
 	}
+	d.liveSince = d.cx.Now()
+	interval := liveIntervalMS * time.Millisecond
 	var step func()
 	step = func() {
-		d.tick.Update(func(t uint64) uint64 { return t + 1 })
-		d.cx.Run(func() { d.stopTick = d.cx.AfterFunc(liveIntervalMS*time.Millisecond, step) })
+		elapsed := d.cx.Now().Sub(d.liveSince)
+		d.tick.Set(uint64(elapsed/interval) + 1)
+		// The next tick, as a clock waits for its next second.
+		d.cx.Run(func() { d.stopTick = d.cx.AfterFunc(interval-elapsed%interval, step) })
 	}
 	step()
 }
 
-func (d *dashboard) view(cx *core.Scope) core.Node {
+func (d *dashboard) view() core.Node {
 	return core.View{
 		Style: core.Style{Width: core.Pct(100), Height: core.Pct(100), Direction: core.Row,
 			AlignItems: core.AlignStretch, Background: pageBG},
 		Children: []core.Node{
-			d.sidebar(cx),
+			d.sidebar(),
 			core.View{Style: core.Style{FlexGrow: 1, FlexBasis: pt(0), MinWidth: pt(0)}, Children: []core.Node{
-				d.topbar(cx),
+				d.topbar(),
 				core.Show{
 					When: func() bool { return pageOf(d.active.Get()) == PageOverview },
-					Then: d.overview,
+					Then: func(*core.Scope) core.Node { return d.overview() },
 				},
 				core.Show{
 					When: func() bool { return pageOf(d.active.Get()) == PageMessages },
-					Then: d.feed,
+					Then: func(*core.Scope) core.Node { return d.feed() },
 				},
 				core.Show{
 					When: func() bool { return pageOf(d.active.Get()) == PageEmpty },
@@ -147,7 +139,7 @@ func (d *dashboard) view(cx *core.Scope) core.Node {
 
 // ---- Sidebar --------------------------------------------------------------------------------
 
-func (d *dashboard) sidebar(cx *core.Scope) core.Node {
+func (d *dashboard) sidebar() core.Node {
 	return core.View{Style: core.Style{Width: pt(240), Background: sidebarBG}, Children: []core.Node{
 		core.View{Style: core.Style{Height: pt(80), Padding: edges(18, 0, 0, 20), Direction: core.Row,
 			AlignItems: core.AlignStart, Gap: 12}, Children: []core.Node{
@@ -155,7 +147,7 @@ func (d *dashboard) sidebar(cx *core.Scope) core.Node {
 			core.Text{Content: appName, Style: core.Style{FontSize: 16, Color: white, FontWeight: core.FontWeightBold,
 				LineHeight: 28}},
 		}},
-		core.View{Style: core.Style{Padding: edges(0, 12, 0, 12), Gap: 4}, Children: d.navItems(cx)},
+		core.View{Style: core.Style{Padding: edges(0, 12, 0, 12), Gap: 4}, Children: d.navItems()},
 		core.View{Style: core.Style{FlexGrow: 1}},
 		core.View{Style: core.Style{Height: pt(80), Borders: edges(1, 0, 0, 0), BorderColor: sidebarRule,
 			Padding: edges(19, 0, 0, 20), Direction: core.Row, AlignItems: core.AlignStart, Gap: 12}, Children: []core.Node{
@@ -168,15 +160,15 @@ func (d *dashboard) sidebar(cx *core.Scope) core.Node {
 	}}
 }
 
-func (d *dashboard) navItems(cx *core.Scope) []core.Node {
+func (d *dashboard) navItems() []core.Node {
 	out := make([]core.Node, 0, len(navItems))
 	for i, name := range navItems {
-		out = append(out, d.navItem(cx, i, name))
+		out = append(out, d.navItem(i, name))
 	}
 	return out
 }
 
-func (d *dashboard) navItem(cx *core.Scope, i int, name string) core.Node {
+func (d *dashboard) navItem(i int, name string) core.Node {
 	active := func() bool { return d.active.Get() == i }
 	return core.View{
 		OnPress: func(core.PressEvent) { d.active.Set(i) },
@@ -218,7 +210,7 @@ func (d *dashboard) navItem(cx *core.Scope, i int, name string) core.Node {
 
 // ---- Top bar --------------------------------------------------------------------------------
 
-func (d *dashboard) topbar(cx *core.Scope) core.Node {
+func (d *dashboard) topbar() core.Node {
 	return core.View{Style: core.Style{Height: pt(64), Padding: edges(14, 24, 0, 24), Direction: core.Row,
 		AlignItems: core.AlignStart, Background: white, Borders: edges(0, 0, 1, 0), BorderColor: rule}, Children: []core.Node{
 		core.Text{ContentFunc: func() string { return navItems[d.active.Get()] }, Style: core.Style{FontSize: 20,
@@ -235,14 +227,14 @@ func (d *dashboard) topbar(cx *core.Scope) core.Node {
 				return core.View{Style: core.Style{Width: pt(24), Height: pt(24), CornerRadius: 6,
 					Background: primary, Animation: core.KeyframeAnimation{Keyframes: core.KeyframesSpin}}}
 			}}}},
-		d.exportMenu(cx),
+		d.exportMenu(),
 		core.View{Style: core.Style{Margin: edges(0, 0, 0, 24)}, Children: []core.Node{circle(36, userColor, userInitials, 13)}},
 	}}
 }
 
 // exportMenu is the export button and its menu, 4 px below the button and lined up with its
 // start, as the spec places it.
-func (d *dashboard) exportMenu(cx *core.Scope) core.Node {
+func (d *dashboard) exportMenu() core.Node {
 	items := make([]core.Node, 0, len(menuItems))
 	for _, name := range menuItems {
 		items = append(items, ui.MenuItem{Text: name})
@@ -262,18 +254,18 @@ func (d *dashboard) exportMenu(cx *core.Scope) core.Node {
 
 // ---- Overview -------------------------------------------------------------------------------
 
-func (d *dashboard) overview(cx *core.Scope) core.Node {
+func (d *dashboard) overview() core.Node {
 	return core.Scroll{Style: core.Style{FlexGrow: 1}, Children: []core.Node{
 		core.View{Style: core.Style{Padding: pad(24), Gap: 16}, Children: []core.Node{
-			d.kpis(cx),
+			d.kpis(),
 			core.View{Style: core.Style{Height: pt(320), Gap: 16, Direction: core.Row, AlignItems: core.AlignStretch},
-				Children: []core.Node{d.chart(cx), d.filtersCard(cx)}},
-			d.ordersCard(cx),
+				Children: []core.Node{d.chart(), d.filtersCard()}},
+			d.ordersCard(),
 		}},
 	}}
 }
 
-func (d *dashboard) kpis(cx *core.Scope) core.Node {
+func (d *dashboard) kpis() core.Node {
 	children := make([]core.Node, 0, len(kpis))
 	for k, kpi := range kpis {
 		k := k
@@ -316,7 +308,7 @@ func deltaText(up bool) core.Color {
 	return downText
 }
 
-func (d *dashboard) chart(cx *core.Scope) core.Node {
+func (d *dashboard) chart() core.Node {
 	lines := make([]core.Node, 0, 4)
 	for _, y := range []float32{12, 66, 120, 174} {
 		lines = append(lines, core.View{Style: core.Style{Position: core.Absolute, Left: pt(0),
@@ -332,7 +324,7 @@ func (d *dashboard) chart(cx *core.Scope) core.Node {
 				return core.View{Style: core.Style{Background: bar, CornerRadii: core.Corners{TopLeft: 4, TopRight: 4},
 					Margin: edges(0, 0, 0, 4), Width: pt(17), Height: pt(current())}}
 			}, Then: func(*core.Scope) core.Node {
-				return core.View{Children: []core.Node{
+				return core.View{Style: core.Style{Direction: core.Row, AlignItems: core.AlignEnd}, Children: []core.Node{
 					core.View{Style: core.Style{Margin: edges(0, 0, 0, 3), Width: pt(8),
 						Height: pt(previousHeight(d.segment.Get(), i)), Background: barPrevious,
 						CornerRadii: core.Corners{TopLeft: 4, TopRight: 4}}},
@@ -347,7 +339,7 @@ func (d *dashboard) chart(cx *core.Scope) core.Node {
 		core.Text{Content: chartTitle, Style: core.Style{FontSize: 16, Color: textColor,
 			FontWeight: core.FontWeightSemibold, LineHeight: 20, Position: core.Absolute,
 			Left: pt(20), Top: pt(20)}},
-		d.segments(cx),
+		d.segments(),
 		core.View{Style: core.Style{Position: core.Absolute, Left: pt(20), Top: pt(72),
 			Width: pt(600), Height: pt(228)}, Children: []core.Node{
 			core.View{Children: lines},
@@ -360,7 +352,7 @@ func (d *dashboard) chart(cx *core.Scope) core.Node {
 
 // segments is the chart's series choice: a track of three pills, the chosen one white. NSGo has
 // no segmented control, so the app builds the three buttons of the spec's look.
-func (d *dashboard) segments(cx *core.Scope) core.Node {
+func (d *dashboard) segments() core.Node {
 	pills := make([]core.Node, 0, len(segments))
 	for i, name := range segments {
 		i, name := i, name
@@ -373,7 +365,6 @@ func (d *dashboard) segments(cx *core.Scope) core.Node {
 				if d.segment.Get() == i {
 					s.Background = white
 					s.Shadows = shadowSmallStyle.Shadows
-					s.AriaChecked = nil
 				}
 				return s
 			},
@@ -391,7 +382,7 @@ func (d *dashboard) segments(cx *core.Scope) core.Node {
 		AlignItems: core.AlignCenter}, Children: pills}
 }
 
-func (d *dashboard) filtersCard(cx *core.Scope) core.Node {
+func (d *dashboard) filtersCard() core.Node {
 	checks := make([]core.Node, 0, len(statusAll))
 	for k, status := range statusAll {
 		k, status := k, status
@@ -428,12 +419,12 @@ func (d *dashboard) filtersCard(cx *core.Scope) core.Node {
 		}})
 }
 
-func (d *dashboard) ordersCard(cx *core.Scope) core.Node {
+func (d *dashboard) ordersCard() core.Node {
 	return card(core.View{Style: core.Style{FlexShrink: core.NoShrink, Overflow: core.Hidden},
 		Children: []core.Node{
 			ordersHeader(d.sorted, 12),
 			core.Each(func() []Order { return d.shownOrders.Get() }, func(o Order) uint32 { return o.Number },
-				func(cx *core.Scope, item func() Order, _ func() int) core.Node {
+				func(_ *core.Scope, item func() Order, _ func() int) core.Node {
 					return orderRow(item)
 				}),
 		}})
@@ -441,11 +432,11 @@ func (d *dashboard) ordersCard(cx *core.Scope) core.Node {
 
 // ---- Messages -------------------------------------------------------------------------------
 
-func (d *dashboard) feed(cx *core.Scope) core.Node {
+func (d *dashboard) feed() core.Node {
 	return core.Scroll{Style: core.Style{FlexGrow: 1}, Children: []core.Node{
 		core.View{Style: core.Style{Padding: pad(24), Gap: 12}, Children: []core.Node{
 			core.Each(func() []Message { return d.messages }, func(m Message) int { return m.ID },
-				func(cx *core.Scope, item func() Message, _ func() int) core.Node {
+				func(_ *core.Scope, item func() Message, _ func() int) core.Node {
 					m := item()
 					return card(core.View{Style: core.Style{Padding: edges(16, 20, 16, 20),
 						AlignItems: core.AlignStart, Direction: core.Row, FlexShrink: core.NoShrink}, Children: []core.Node{

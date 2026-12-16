@@ -27,7 +27,6 @@ const (
 	emptyLabel        = "Nothing here yet"
 
 	badgeItem      = 6
-	badgeCount     = 3
 	messagesItem   = badgeItem
 	chartBars      = 24
 	liveIntervalMS = 100

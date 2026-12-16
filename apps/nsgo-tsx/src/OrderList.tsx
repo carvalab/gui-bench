@@ -1,4 +1,4 @@
-// The `list` scenario: the orders header over the full width, then NSH's virtual `List` of
+// The `list` scenario: the orders header over the full width, then NSGo's virtual `List` of
 // `count` rows. A row's order is made from its index when the row comes into view, as
 // `list_order` and `order` of the spec do.
 import { computed, List, View } from "nsgo";

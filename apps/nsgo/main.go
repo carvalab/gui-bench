@@ -27,6 +27,13 @@ type scenario struct {
 	count int
 }
 
+func (s scenario) title() string {
+	if s.list {
+		return "gui-bench list"
+	}
+	return "gui-bench app"
+}
+
 // parseArgs reads the arguments after the program name as apps/shared/cli.rs does.
 func parseArgs(args []string) (scenario, error) {
 	name, count := "app", 100
@@ -85,12 +92,13 @@ func main() {
 	var app func(cx *core.Scope) core.Node
 	if s.list {
 		l := newList
-		app = func(cx *core.Scope) core.Node { return l(cx, s.count).view(cx) }
+		app = func(cx *core.Scope) core.Node { return l(cx, s.count).view() }
 	} else {
-		app = func(cx *core.Scope) core.Node { return newDashboard(cx, s.count).view(cx) }
+		app = func(cx *core.Scope) core.Node { return newDashboard(cx, s.count).view() }
 	}
 	root := func(cx *core.Scope) core.Node {
 		cx.SetTheme(benchTheme())
+		desktop.SetTitle(cx, s.title())
 		// The spec draws the whole window, its top bar included, so no system window control sits
 		// over the top right corner where the orders' sorting title of the list scenario is.
 		desktop.SetWindowControls(cx, desktop.WindowControls{Hidden: true})

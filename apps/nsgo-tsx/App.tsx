@@ -1,5 +1,5 @@
-// gui-bench in NSH (TSX): the `app` scenario (sidebar, top bar, metric cards, chart, filters,
-// orders, messages) and the `list` scenario (the orders in NSH's virtual `List`). The layout and
+// gui-bench in NSGo TSX: the `app` scenario (sidebar, top bar, metric cards, chart, filters,
+// orders, messages) and the `list` scenario (the orders in NSGo's virtual `List`). The layout and
 // colors follow `apps/shared/dashboard.rs`; the structure follows the Tauri/Solid app.
 import { mount, View } from "nsgo";
 
