@@ -47,9 +47,10 @@ const NSH: &[(&str, &str)] = &[(
 )];
 const NSGO: &[(&str, &str)] = &[(
     "culling",
-    "scroll views make native views only near the viewport (content culling, on by default in \
-     NSGo main): every order is a Go node, but the app scenario does not hold every order as a \
-     made native view",
+    "scroll views make native views only near the viewport, and an Each in a Scroll builds only \
+     its first 32 rows (eachEagerRows, core/flow.go), leaving far rows as placeholders whose row \
+     callback does not run (content culling, on by default and not switchable): the app scenario \
+     does not hold every order as a made native view",
 )];
 const EGUI: &[(&str, &str)] = &[(
     "switch",

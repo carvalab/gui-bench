@@ -146,7 +146,7 @@
     // In the app scenario NSH culls off-screen rows while the others build all of them, so a
     // rank there mixes different amounts of work: no ranking sentence for those sizes.
     document.getElementById("verdict").textContent = size.culling && size.culling.length
-      ? `At ${sizeShort()}, nsh builds only the visible rows (default content culling), so it is not ranked here.`
+      ? `At ${sizeShort()}, ${size.culling.map(name).join(" and ")} build only the visible rows (default content culling), so they are not ranked here.`
       : ranked.length
       ? `At ${sizeShort()}, nsh ranks first in ${first} of the ${ranked.length} metrics it was measured on, ` +
         `and in the top three in ${top3}.`
