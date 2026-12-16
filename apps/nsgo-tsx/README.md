@@ -11,4 +11,4 @@ The dashboard of `apps/shared/dashboard.rs` in TSX, built by NSGo TSX into an NS
   to it. On macOS it writes a `gui-bench.app` bundle and a launcher at
   `target/release/nsgo-tsx-bench`.
 
-The app pins NSGo at `a29f5f516` and NSGo TSX at `ac4b30267`, both on their main branch.
+The app pins NSGo at `60d286eea` and NSGo TSX at `e93ac992d`, both on their main branch.

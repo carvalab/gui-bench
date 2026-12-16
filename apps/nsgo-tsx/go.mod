@@ -3,8 +3,8 @@ module github.com/gui-bench/apps/nsgo-tsx
 go 1.27.5
 
 require (
-	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261215.0.20261216013601-a29f5f516587
-	github.com/nsgo-dev/nsgo-tsx v0.0.0-20261216012540-ac4b30267e24
+	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261215.0.20261216032640-60d286eeaa48
+	github.com/nsgo-dev/nsgo-tsx v0.1.1-0.20261216025437-e93ac992d062
 )
 
 require (
