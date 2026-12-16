@@ -28,6 +28,13 @@ NOTES = {
 # The full explanation is the "Default scroll culling" section at the end of the page.
 DIAG = "#scroll-culling"
 
+def join_names(names):
+    """Joins names with commas and a final "and"."""
+    if len(names) <= 1:
+        return "".join(names)
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def compact(n):
     """10000 -> "10K", 1000000 -> "1M": short enough to keep the size tabs on one line."""
     for div, unit in ((1_000_000, "M"), (1_000, "K")):
@@ -139,8 +146,10 @@ def build(run):
             "scenario": "app",
             "elements": count,
             "label": f"{n:,} rows · {count:,} elements",
-            "note": (f"{' and '.join(LABELS.get(fw, fw) for fw in culling)} run with their defaults: "
-                     "they build only the rows near the viewport, while the other frameworks build every row.")
+            "note": (f"{join_names([LABELS.get(fw, fw) for fw in culling])} "
+                     + ("runs with its defaults: it builds" if len(culling) == 1
+                        else "run with their defaults: they build")
+                     + " only the rows near the viewport, while the other frameworks build every row.")
                     if culling else "",
             "culling": culling,
             "diagnostic": DIAG,
