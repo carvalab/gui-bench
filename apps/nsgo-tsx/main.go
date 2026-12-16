@@ -23,7 +23,7 @@ import (
 	"github.com/nsgo-dev/nsgo/desktop"
 )
 
-//go:embed *.tsx src/*.tsx nsgo.yaml
+//go:embed *.tsx src/*.tsx src/*.ts nsgo.yaml
 var src embed.FS
 
 const usage = "[--scenario app|list] [--rows N]"
@@ -32,6 +32,13 @@ const usage = "[--scenario app|list] [--rows N]"
 type scenario struct {
 	list  bool
 	count int
+}
+
+func (s scenario) title() string {
+	if s.list {
+		return "gui-bench list"
+	}
+	return "gui-bench app"
 }
 
 // parseArgs reads the arguments after the program name as apps/shared/cli.rs does.
@@ -94,6 +101,7 @@ func main() {
 	setArgs(s)
 	root := func(cx *core.Scope) core.Node {
 		cx.SetTheme(benchTheme())
+		desktop.SetTitle(cx, s.title())
 		// The spec draws the whole window, its top bar included, so no system window control sits
 		// over the top right corner where the orders' sorting title of the list scenario is.
 		desktop.SetWindowControls(cx, desktop.WindowControls{Hidden: true})
