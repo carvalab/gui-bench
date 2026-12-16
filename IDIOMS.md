@@ -79,6 +79,7 @@ Flagged parts carry their name in `run.json`.
 | nsgo, nsgo-tsx | switch size | – | `ui.Switch` is 40x20, not the spec's 40x22. |
 | nsgo, nsgo-tsx | checkbox size | – | `ui.Checkbox` is 16 px, not the spec's 18 px. |
 | nsgo, nsgo-tsx | menu | – | NSGo's own `ui.Menu` has a 180 px minimum width, not the spec's 160 px. |
+| nsgo, nsgo-tsx | window | – | The system title bar is hidden and the window controls are hidden (`nsgo.WindowTitleBar(core.TitleBarHidden, 0)` and `desktop.SetWindowControls`), so the content starts at the top of the window. |
 | tauri | virtual list | – | `@tanstack/solid-virtual`, the virtual list of the Solid ecosystem; SolidJS has none of its own. |
 | tauri | switch, menu | – | Written as on the web: a `button role=switch`, and a conditionally rendered absolute box for the menu. |
 | tauri | window | – | No decorations, so the page starts at the top of the window. |

@@ -350,7 +350,7 @@ pub const ALL: &[Framework] = &[
         default: false,
         full: false,
         flags: NSGO,
-        // GTK 4 draws the menu's popup in an xdg_popup surface of its own.
+        // NSGo's menus and popups show in an xdg_popup surface of their own on Linux.
         popup_menus: true,
     },
     Framework {
