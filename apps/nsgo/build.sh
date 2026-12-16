@@ -1,15 +1,16 @@
 #!/bin/sh
-# Builds the NSGo app for the bench host (linux/amd64) into target/release/.
+# Builds the NSGo app for the host into target/release/.
 #
-# NSGo is Go: the app builds with the Go toolchain, without cgo (NSGo loads GTK 4 with purego at
-# run time), as `nsgo build -target linux_x64` builds a desktop app. The flags are those of a
-# release build without `-s -w`, so the binary keeps its symbols for profiling, as the Cargo apps
-# keep debug info.
+# NSGo is Go: the app builds with the Go toolchain, without cgo (NSGo loads GTK 4 or AppKit with
+# purego at run time). On Linux it builds as `go build`, the flags those of a release build
+# without `-s -w`, so the binary keeps its symbols for profiling, as the Cargo apps keep debug
+# info. On macOS `go tool nsgo build` writes the signed `.app` bundle NSGo's docs use.
 #
-# GTK takes the Wayland app id from the executable's name, so the binary is
-# target/release/gui-bench.nsgo and target/release/nsgo-bench is a link to it.
+# GTK takes the Wayland app id from the executable's name, so on Linux the binary is
+# target/release/gui-bench.nsgo and target/release/nsgo-bench is a link to it. On macOS
+# target/release/nsgo-bench is a launcher that execs the bundle's executable.
 #
-# Needs Go 1.27.5 or later (go.mod) and the NSGo source that go.mod's `replace` names.
+# Needs Go 1.27.5 or later (go.mod).
 set -eu
 cd "$(dirname "$0")"
 
@@ -18,11 +19,29 @@ if [ "$(GOTOOLCHAIN=local go env GOSUMDB)" = "off" ]; then
 fi
 export GOTOOLCHAIN="${GOTOOLCHAIN:-auto}"
 
+goos=$(go env GOOS)
+goarch=$(go env GOARCH)
+case "$goos/$goarch" in
+	linux/amd64) target=linux_x64 ;;
+	linux/arm64) target=linux_arm64 ;;
+	darwin/arm64) target=macos_arm64 ;;
+	darwin/amd64) target=macos_x64 ;;
+	*) echo "unsupported host $goos/$goarch" >&2; exit 1 ;;
+esac
+
 out=target/release
 mkdir -p "$out"
-GOOS="${GOOS:-linux}" GOARCH="${GOARCH:-amd64}" CGO_ENABLED=0 go build \
-	-trimpath \
-	-ldflags "-s" \
-	-o "$out/gui-bench.nsgo" .
-ln -sf gui-bench.nsgo "$out/nsgo-bench"
-echo "built $out/nsgo-bench -> gui-bench.nsgo"
+if [ "$goos" = darwin ] && [ "$(uname -s)" = Darwin ]; then
+	go tool nsgo build -target "$target"
+	app=$(cd "$(dirname target/gui-bench-*-"$target"/gui-bench.app)" && pwd)/gui-bench.app
+	printf '#!/bin/sh\nexec "%s" "$@"\n' "$app/Contents/MacOS/gui-bench" > "$out/nsgo-bench"
+	chmod +x "$out/nsgo-bench"
+	echo "built $out/nsgo-bench -> $app"
+else
+	GOOS="$goos" GOARCH="$goarch" CGO_ENABLED=0 go build \
+		-trimpath \
+		-ldflags "-s" \
+		-o "$out/gui-bench.nsgo" .
+	ln -sf gui-bench.nsgo "$out/nsgo-bench"
+	echo "built $out/nsgo-bench -> gui-bench.nsgo"
+fi
