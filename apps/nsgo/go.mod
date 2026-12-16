@@ -2,7 +2,7 @@ module github.com/gui-bench/apps/nsgo
 
 go 1.27.5
 
-require github.com/nsgo-dev/nsgo v0.6.1-nightly.20261213.0.20261214151653-cdf336639fae
+require github.com/nsgo-dev/nsgo v0.6.1-nightly.20261215.0.20261216013601-a29f5f516587
 
 require (
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect

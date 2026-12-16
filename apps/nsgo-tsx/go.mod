@@ -3,8 +3,8 @@ module github.com/gui-bench/apps/nsgo-tsx
 go 1.27.5
 
 require (
-	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261213.0.20261214151653-cdf336639fae
-	github.com/nsgo-dev/nsgo-tsx v0.0.0-20261214080108-c538a54e1103
+	github.com/nsgo-dev/nsgo v0.6.1-nightly.20261215.0.20261216013601-a29f5f516587
+	github.com/nsgo-dev/nsgo-tsx v0.0.0-20261216012540-ac4b30267e24
 )
 
 require (
@@ -50,5 +50,3 @@ require (
 tool github.com/nsgo-dev/nsgo/cmd/nsgo
 
 tool github.com/nsgo-dev/nsgo-tsx/cmd/nsgo-tsx
-
-replace github.com/nsgo-dev/nsgo-tsx => /home/pacman/.pi-pocket/worktrees/nsgo-tsx-build-on-nsgo-main-fba316
